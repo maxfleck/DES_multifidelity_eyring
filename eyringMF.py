@@ -1171,9 +1171,6 @@ def plot_modelGN(modelGN,X_data,y_data,save=True,savepath="",what=""):
     a_exp = np.exp(a)
     y_data_exp = np.exp(y_data)
 
-    p0 =  X_data[:,-1]==0 
-    p1 =  X_data[:,-1]==1 
-
     pred_error_exp = np.mean( np.abs( a_exp - y_data_exp )/ np.abs(y_data_exp) )*100
 
 
@@ -1204,7 +1201,7 @@ def plot_modelGN(modelGN,X_data,y_data,save=True,savepath="",what=""):
     
 
 
-def plot_modelMFPure(model,X_data,y_data,save=True,savepath=""):
+def plot_modelMFPure(model,X_data,y_data,save=True,savepath="",gp_model=False,gp_model_model="",gp_model_name="GP model"):
    
     msize=8 
     mwidth = 2
@@ -1225,14 +1222,23 @@ def plot_modelMFPure(model,X_data,y_data,save=True,savepath=""):
     fid = np.concatenate( [np.zeros(100) , np.ones(100) ] )
     X_tst = np.array( [ tee,fid  ] ).T
     pred_tst,b = model.predict(X_tst)
-
+    
     ylim = [ np.min( pred_tst )-0.25, np.max( pred_tst )+0.25 ]
-    xlim = [ np.min( X_tst.T[0] )-5, np.max( X_tst.T[0] )+5 ]    
+    
+    if gp_model:
+        X_gp = np.atleast_2d( np.linspace(xlim[0],xlim[1],100) ).T
+        pred_tst_gp,b = gp_model_model.predict(X_gp)   
+        ylim = [ np.min( pred_tst )-0.25, np.max( pred_tst )+0.5 ]
+    
+    xlim = [ np.min( X_tst.T[0] )-5, np.max( X_tst.T[0] )+5 ]         
     
     fig, ax = plt.subplots()
     for location in ['left', 'right', 'top', 'bottom']:
         ax.spines[location].set_linewidth(framewidth)        
 
+    if gp_model:
+        plt.plot(X_gp.T[0], pred_tst_gp, "-", color="blue", label=gp_model_name ,linewidth=lsize,  alpha=alpha)
+    
     plt.plot( X_data.T[0], y_data,"x", color="black", linestyle="None", label="training data",
              #marker= "o", markersize=8, alpha= 0.5, )
              markersize=msize, markeredgewidth=mwidth )
@@ -1255,9 +1261,10 @@ def plot_modelMFPure(model,X_data,y_data,save=True,savepath=""):
         plt.savefig(savepath+"MF_pure.png",bbox_inches='tight')
         plt.savefig(savepath+"MF_pure.pdf",bbox_inches='tight')
     plt.show()
-    plt.close()
+    plt.close()      
 
-def plot_modelGPPure(model,X_data,y_data,save=True,savepath=""):
+        
+def plot_modelGPPure(model,X_data,y_data,save=True,savepath="",T_minmax=np.array([])):
    
     msize=8 
     mwidth = 2
@@ -1267,11 +1274,15 @@ def plot_modelGPPure(model,X_data,y_data,save=True,savepath=""):
     framewidth = 3
     
     pred,b = model.predict(X_data)
-
-    ylim = [ np.min( y_data )-0.25, np.max( y_data )+0.25 ]
-    xlim = [ np.min( X_data.T[0] )-20, np.max( X_data.T[0] )+20 ]    
     
-    X_tst = np.atleast_2d( np.linspace(xlim[0],xlim[1],100) ).T
+    if np.sum( np.array(T_minmax).shape ) > 0:
+        ylim = [ np.min( y_data )-0.25, np.max( y_data )+0.25 ]
+        xlim = [ np.min( X_data.T[0] )-20, np.max( X_data.T[0] )+20 ]           
+        X_tst = np.atleast_2d( np.linspace( np.min(T_minmax), np.max(T_minmax),100) ).T
+    else:
+        ylim = [ np.min( y_data )-0.25, np.max( y_data )+0.25 ]
+        xlim = [ np.min( X_data.T[0] )-20, np.max( X_data.T[0] )+20 ]           
+        X_tst = np.atleast_2d( np.linspace(xlim[0],xlim[1],100) ).T
     pred_tst,b = model.predict(X_tst)
 
     ylim = [ np.min( pred_tst )-0.25, np.max( pred_tst )+0.25 ]
