@@ -614,7 +614,7 @@ class eyringGrunbergNissanValMF():
     
     
 
-class GunbergNissan():
+class GrunbergNissan():
     
     def __init__(self,X,y,modelA,modelB):
         self.X = X
@@ -662,8 +662,57 @@ class GunbergNissan():
         err = ( eta-self.y.T )**2 
         #print(err)
         return np.mean( err)
+
+class GrunbergNissanEy():
+    
+    def __init__(self,X,y,modelA,modelB):
+        self.X = X
+        self.y = y
+        #self.scaler_ini(X,y)
+        self.modelA = modelA
+        self.modelB = modelB
+        ##self.xscaler = MinMaxScaler()
+        ##self.yscaler = MinMaxScaler()
+        return
+    
+    
+    def predict(self, x, plot=False):
+        wA, wB, A   = self.p
+        T,xA = x.T
+        xB = 1 - xA
+        xx = np.atleast_2d( np.squeeze( x.T[0] ) ).T
+        #print(xx.shape)
+        etaA, _ =  np.squeeze( self.modelA.predict(xx) )
+        etaB, _ =  np.squeeze( self.modelB.predict(xx) ) 
+
         
-class GunbergNissan4():
+        amix = A/T/8.314*1000 #+ B*T/300 + C*T**2/300**2
+        
+        if plot:
+            plt.plot( xx, etaA, "." )
+            plt.show()
+            plt.close()        
+
+            #plt.plot(xA,amix)
+            #plt.show()
+            #plt.close()
+        
+        ey = xA*(etaA+np.log(wA)) + xB*( etaB+np.log(wB))
+        eta  = ey - np.log( xA*wA+xB*wB ) + xA*xB*amix
+        #print(eta.shape, self.y.shape)
+        eta = np.atleast_2d(eta).T
+        #print(eta.shape)
+        return eta.T , _
+    
+    def error(self,p, plot=False):
+        self.p = p
+        eta, _ = self.predict(self.X, plot=plot)
+        #print(eta.shape, self.y.shape)
+        err = ( eta-self.y.T )**2 
+        #print(err)
+        return np.mean( err)
+        
+class GrunbergNissan4():
     
     def __init__(self,X,y,modelA,modelB):
         self.X = X
