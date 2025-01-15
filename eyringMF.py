@@ -23,6 +23,7 @@ from emukit.model_wrappers.gpy_model_wrappers import GPyMultiOutputWrapper
 from emukit.multi_fidelity.models import GPyLinearMultiFidelityModel
 from emukit.multi_fidelity.convert_lists_to_array import convert_x_list_to_array, convert_xy_lists_to_arrays
 
+
 class eyringMF():
     """
     Eyring Multifidelity Gaussian Process Regression
@@ -160,10 +161,20 @@ class eyringMF():
         
         return np.squeeze(gp_pred), np.squeeze(gp_std)
 
+    def transform_to_subspace(self,x,y):
+        A, B   = self.p
+        T,xA,_        = x.T
+        xB = 1 - xA
+        
+        ey = np.squeeze( self.eyring_weights( [A,B] ,x.T) )
+        T  = np.squeeze( x.T[0] )
+
+        return ( y - ey ) *T*8.314 
+
     
-class eyringGrunbergNissanMF():
+class eyringMargulesMF():
     """
-    Eyring Grunberg Nissan Multifidelity Gaussian Process Regression
+    Eyring Margules Multifidelity Gaussian Process Regression
     
     - use for mixture models
     - ...with several fidelities (experimental AND simulation)
@@ -173,6 +184,7 @@ class eyringGrunbergNissanMF():
         self.y = y
         self.modelA = modelA
         self.modelB = modelB
+
         return
 
     def scaler_ini(self,X,y,ivis=2):
@@ -224,7 +236,7 @@ class eyringGrunbergNissanMF():
         xB = 1 - xA
         
         ey = self.eyring_weights( [A,B] ,self.X.T) 
-        self.dGmax = np.max( ( self.y - ey ) *T*8.314 )
+        self.dGmax = np.max( ( self.y - ey ) *T*8.314*4 )
         dG = np.atleast_2d( C*self.dGmax*xA*xB ).T
 
         T  = np.atleast_2d( self.X.T[0] ).T
@@ -307,6 +319,18 @@ class eyringGrunbergNissanMF():
         gp_std = self.scalery_uscale(gp_std) - self.ymin        
         
         return np.squeeze(gp_pred), np.squeeze(gp_std)     
+
+    def transform_to_subspace(self,x,y):
+        A, B, C   = self.p
+        T,xA,_        = x.T
+        xB = 1 - xA
+        
+        ey = np.squeeze( self.eyring_weights( [A,B] ,x.T) )
+        dG = np.squeeze( C*self.dGmax*xA*xB )
+        T  = np.squeeze( x.T[0] )
+
+        return ( y - ey ) *T*8.314 - dG 
+        
     
     
 class eyringValMF():
@@ -457,10 +481,20 @@ class eyringValMF():
         
         return np.squeeze(gp_pred), np.squeeze(gp_std)
     
+    def transform_to_subspace(self,x,y):
+        A, B   = self.p
+        T,xA,_        = x.T
+        xB = 1 - xA
+        
+        ey = np.squeeze( self.eyring_weights( [A,B] ,x.T) )
+        T  = np.squeeze( x.T[0] )
 
-class eyringGrunbergNissanValMF():
+        return ( y - ey ) *T*8.314
+
+
+class eyringMargulesValMF():
     """
-    Eyring Grunberg Nissan Multifidelity Gaussian Process Regression
+    Eyring Margules Multifidelity Gaussian Process Regression
     
     - use for mixture models
     - ...with several fidelities (experimental AND simulation)
@@ -472,6 +506,7 @@ class eyringGrunbergNissanValMF():
         self.y_val = y_val
         self.modelA = modelA
         self.modelB = modelB
+
         return
 
     def scaler_ini(self,X,y,ivis=2):
@@ -523,7 +558,7 @@ class eyringGrunbergNissanValMF():
         xB = 1 - xA
         
         ey = self.eyring_weights( [A,B] ,self.X.T) 
-        self.dGmax = np.max( ( self.y - ey ) *T*8.314 )
+        self.dGmax = np.max( ( self.y - ey ) *T*8.314 *4 )
         #print("dGmax:",self.dGmax)
         dG = np.atleast_2d( C*self.dGmax*xA*xB ).T
 
@@ -612,7 +647,17 @@ class eyringGrunbergNissanValMF():
         
         return np.squeeze(gp_pred), np.squeeze(gp_std)    
     
-    
+    def transform_to_subspace(self,x,y):
+        A, B, C   = self.p
+        T,xA,_        = x.T
+        xB = 1 - xA
+        
+        ey = np.squeeze( self.eyring_weights( [A,B] ,x.T) )
+        dG = np.squeeze( C*self.dGmax*xA*xB )
+        T  = np.squeeze( x.T[0] )
+
+        return ( y - ey ) *T*8.314 - dG 
+            
 
 class GrunbergNissan():
     
@@ -872,7 +917,21 @@ class simpleGP():
     def scalery_uscale(self,y):
         y = y*np.abs( self.ymax - self.ymin )
         return y + self.ymin 
-    
+
+"""
+############################################
+
+
+############################################
+
+MAXS PARTLY OUTDATED PLOTTING FUNS
+
+############################################
+
+
+############################################
+"""
+
     
 def plot_modelMF(modelMF,X_data,y_data,X_data_test,y_data_test,
          X_data_val=[],y_data_val=[],save=True,savepath=""):
