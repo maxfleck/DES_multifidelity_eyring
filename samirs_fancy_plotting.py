@@ -388,6 +388,7 @@ def plot_modelMF(modelMF,X_data,y_data,X_data_test,y_data_test,save=True,savepat
         ax_kwargs=ax_kwargs,
         fig_kwargs={"figsize": (6.6, 4.6)},
         legend_kwargs={"fontsize": 14, "frameon": False, "loc": "lower center"},
+        # legend_kwargs={"fontsize": 14, "frameon": False, "loc": "upper left"},
         label_size=18,
     )
     
@@ -421,6 +422,7 @@ def plot_modelMF(modelMF,X_data,y_data,X_data_test,y_data_test,save=True,savepat
         ax_kwargs=ax_kwargs,
         fig_kwargs={"figsize": (6.6, 4.6)},
         legend_kwargs={"fontsize": 14, "frameon": False, "loc": "lower center"},
+        # legend_kwargs={"fontsize": 14, "frameon": False, "loc": "upper left"},
         label_size=18,
     )
     
